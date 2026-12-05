@@ -3,7 +3,7 @@ from PyQt6.QtWidgets import QApplication,QWidget,QVBoxLayout, QLabel, QLineEdit,
 
 app = QApplication(sys.argv)
 window = QWidget()
-window.setWindowTitle("My First Python App")
+window.setWindowTitle("My First Python Application Project")
 window.resize(400,500)
 button = QPushButton("Click Me!", window)
 button.clicked.connect(lambda:
