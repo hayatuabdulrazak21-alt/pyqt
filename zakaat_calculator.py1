@@ -1,0 +1,236 @@
+```python
+import sys
+
+from PyQt6.QtWidgets import (
+    QApplication,
+    QWidget,
+    QLabel,
+    QVBoxLayout,
+    QFormLayout,
+    QLineEdit,
+    QPushButton,
+    QHBoxLayout,
+    QFrame
+)
+
+from PyQt6.QtGui import QDoubleValidator
+from PyQt6.QtCore import Qt, QLocale
+
+
+class ZakaatCalculator(QWidget):
+
+    def __init__(self):
+        super().__init__()
+
+        self.setWindowTitle("Zakaat Calculator")
+        self.setFixedSize(450, 550)
+
+        self.setStyleSheet("""
+            QWidget {
+                background-color: #f4f7f6;
+                font-family: Arial;
+                font-size: 14px;
+            }
+
+            QLabel#title {
+                font-size: 25px;
+                font-weight: bold;
+                color: #145a42;
+            }
+
+            QLabel#subtitle {
+                color: #666666;
+                font-size: 12px;
+            }
+
+            QLineEdit {
+                background-color: white;
+                border: 1px solid #cccccc;
+                border-radius: 6px;
+                padding: 10px;
+                font-size: 14px;
+            }
+
+            QLineEdit:focus {
+                border: 2px solid #198754;
+            }
+
+            QPushButton {
+                background-color: #198754;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                padding: 12px;
+                font-weight: bold;
+            }
+
+            QPushButton:hover {
+                background-color: #146c43;
+            }
+
+            QPushButton#reset {
+                background-color: #6c757d;
+            }
+
+            QLabel#result {
+                background-color: white;
+                border: 1px solid #198754;
+                border-radius: 8px;
+                padding: 15px;
+                font-size: 14px;
+                color: #145a42;
+            }
+        """)
+
+        self.create_interface()
+
+    def create_interface(self):
+
+        main_layout = QVBoxLayout()
+        main_layout.setSpacing(15)
+
+        # Application title
+        title = QLabel("ZAKAAT CALCULATOR")
+        title.setObjectName("title")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        subtitle = QLabel(
+            "Calculate your estimated annual Zakaat"
+        )
+        subtitle.setObjectName("subtitle")
+        subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        main_layout.addWidget(title)
+        main_layout.addWidget(subtitle)
+
+        # Input section
+        form_layout = QFormLayout()
+        form_layout.setSpacing(15)
+
+        self.savings_entry = self.create_input()
+        self.gold_entry = self.create_input()
+        self.investments_entry = self.create_input()
+        self.debts_entry = self.create_input()
+
+        form_layout.addRow("Savings Amount (₦):", self.savings_entry)
+        form_layout.addRow("Gold/Silver Value (₦):", self.gold_entry)
+        form_layout.addRow("Investment Value (₦):", self.investments_entry)
+        form_layout.addRow("Debts/Liabilities (₦):", self.debts_entry)
+
+        main_layout.addLayout(form_layout)
+
+        # Calculate button
+        button_layout = QHBoxLayout()
+
+        calculate_btn = QPushButton("Calculate Zakaat")
+        calculate_btn.clicked.connect(self.calculate_zakaat)
+
+        reset_btn = QPushButton("Reset")
+        reset_btn.setObjectName("reset")
+        reset_btn.clicked.connect(self.reset_fields)
+
+        button_layout.addWidget(calculate_btn)
+        button_layout.addWidget(reset_btn)
+
+        main_layout.addLayout(button_layout)
+
+        # Results section
+        result_title = QLabel("CALCULATION RESULTS")
+        result_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.result_label = QLabel(
+            "Your calculation results will appear here."
+        )
+        self.result_label.setObjectName("result")
+        self.result_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        self.result_label.setWordWrap(True)
+
+        main_layout.addWidget(result_title)
+        main_layout.addWidget(self.result_label)
+
+        # Footer
+        footer = QLabel("Zakaat Calculator | Rate: 2.5%")
+        footer.setObjectName("subtitle")
+        footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        main_layout.addWidget(footer)
+
+        self.setLayout(main_layout)
+
+    def create_input(self):
+
+        entry = QLineEdit()
+        entry.setPlaceholderText("Enter amount")
+
+        validator = QDoubleValidator(
+            0.0,
+            1000000000000.0,
+            2,
+            entry
+        )
+
+        validator.setLocale(QLocale.c())
+
+        entry.setValidator(validator)
+
+        return entry
+
+    def calculate_zakaat(self):
+
+        try:
+
+            # Get input values
+            savings = float(self.savings_entry.text() or 0)
+            gold = float(self.gold_entry.text() or 0)
+            investments = float(self.investments_entry.text() or 0)
+            debts = float(self.debts_entry.text() or 0)
+
+            # Calculate total assets
+            total_assets = savings + gold + investments
+
+            # Calculate net wealth
+            net_wealth = total_assets - debts
+
+            # Calculate Zakaat
+            zakaat_due = max(0, net_wealth) * 0.025
+
+            # Format currency
+            def currency(amount):
+                return f"₦{amount:,.2f}"
+
+            # Display results
+            self.result_label.setText(
+                f"Total Assets: {currency(total_assets)}\n\n"
+                f"Debts/Liabilities: {currency(debts)}\n\n"
+                f"Net Wealth: {currency(net_wealth)}\n\n"
+                f"ZAKAAT DUE (2.5%): {currency(zakaat_due)}"
+            )
+
+        except ValueError:
+
+            self.result_label.setText(
+                "Error: Please enter valid numerical amounts."
+            )
+
+    def reset_fields(self):
+
+        self.savings_entry.clear()
+        self.gold_entry.clear()
+        self.investments_entry.clear()
+        self.debts_entry.clear()
+
+        self.result_label.setText(
+            "Your calculation results will appear here."
+        )
+
+
+# Run application
+if __name__ == "__main__":
+
+    app = QApplication(sys.argv)
+
+    window = ZakaatCalculator()
+    window.show()
+
+    sys.exit(app.exec())
+```
